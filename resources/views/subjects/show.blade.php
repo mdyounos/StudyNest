@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="bn" x-data="{ darkMode: localStorage.getItem('studynest-theme') === 'dark' }"
       x-init="$watch('darkMode', value => { document.documentElement.classList.toggle('dark', value); localStorage.setItem('studynest-theme', value ? 'dark' : 'light') }); document.documentElement.classList.toggle('dark', darkMode)">

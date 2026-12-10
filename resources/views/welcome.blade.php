@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en" x-data="{ darkMode: localStorage.getItem('studynest-theme') === 'dark', menuOpen: false, search: '' }"
       x-init="$watch('darkMode', value => { document.documentElement.classList.toggle('dark', value); localStorage.setItem('studynest-theme', value ? 'dark' : 'light') }); document.documentElement.classList.toggle('dark', darkMode)"
@@ -139,7 +138,7 @@
                     {name:'Physics', icon:'⚛️', color:'from-amber-500 to-orange-600', lessons:'7 Chapters'},
                     {name:'Chemistry', icon:'🧪', color:'from-cyan-500 to-blue-600', lessons:'6 Chapters'},
                     {name:'ICT', icon:'🌐', color:'from-fuchsia-500 to-purple-600', lessons:'8 Chapters'},
-                    {name:'বাংলাদেশ বিষয়াবলি', icon:'🇧🇩', color:'from-green-500 to-emerald-600', lessons:'6 Chapters', url:'/subjects/bangladesh-affairs'}
+                    {name:'বাংলাদেশ বিষয়াবলি', icon:'🏛️', color:'from-green-700 via-green-600 to-emerald-500', lessons:'6 Chapters', url:'/subjects/bangladesh-affairs'}
                 ]"
 
                 :key="subject.name"
