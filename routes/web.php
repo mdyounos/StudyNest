@@ -1,7 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use Illuminate\Http\Request;
+use App\Http\Controllers\NoteController;
 use App\Models\Note;
 
 Route::get('/', function () {
@@ -45,11 +45,13 @@ Route::get('/subjects/{subject}', function ($subject) use ($subjects) {
 
 })->name('subjects.show');
 
-
 Route::get('/subjects/{subject}/chapters/{chapter}', function ($subject, $chapter) use ($subjects) {
 
     abort_unless(isset($subjects[$subject]), 404);
-    abort_unless(isset($subjects[$subject]['chapters'][$chapter]), 404);
+    abort_unless(
+        isset($subjects[$subject]['chapters'][$chapter]),
+        404
+    );
 
     $note = Note::firstOrNew([
         'subject_slug' => $subject,
@@ -66,28 +68,7 @@ Route::get('/subjects/{subject}/chapters/{chapter}', function ($subject, $chapte
 
 })->name('chapters.show');
 
-
-Route::post('/subjects/{subject}/chapters/{chapter}', function (Request $request, $subject, $chapter) use ($subjects) {
-
-    abort_unless(isset($subjects[$subject]), 404);
-    abort_unless(isset($subjects[$subject]['chapters'][$chapter]), 404);
-
-    $validated = $request->validate([
-        'bangla_note' => 'nullable|string',
-        'english_note' => 'nullable|string',
-    ]);
-
-    Note::updateOrCreate(
-        [
-            'subject_slug' => $subject,
-            'chapter_index' => $chapter,
-        ],
-        [
-            'bangla_note' => $validated['bangla_note'] ?? '',
-            'english_note' => $validated['english_note'] ?? '',
-        ]
-    );
-
-    return redirect()->back()->with('success', 'Notes saved successfully!');
-
-})->name('chapters.save');
+Route::post(
+    '/subjects/{subject}/chapters/{chapter}/save',
+    [NoteController::class, 'save']
+)->name('chapters.save');
