@@ -1,98 +1,8 @@
-<!DOCTYPE html>
-<html lang="bn"
-      x-data="{
-          darkMode: localStorage.getItem('studynest-theme') === 'dark',
-          bookmarked: false
-      }"
-      x-init="
-          document.documentElement.classList.toggle('dark', darkMode);
+@extends('layouts.app')
 
-          $watch('darkMode', value => {
-              document.documentElement.classList.toggle('dark', value);
-              localStorage.setItem(
-                  'studynest-theme',
-                  value ? 'dark' : 'light'
-              );
-          });
-      "
-      :class="{ 'dark': darkMode }">
+@section('title', $chapterName . ' | StudyNest')
 
-<head>
-    <meta charset="UTF-8">
-
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
-
-    <title>{{ $chapterName }} - StudyNest</title>
-
-    @vite([
-        'resources/css/app.css',
-        'resources/js/app.js'
-    ])
-
-    <style>
-        [x-cloak] {
-            display: none !important;
-        }
-
-        .note-content {
-            font-family: 'Noto Sans Bengali',
-                         'SolaimanLipi',
-                         sans-serif;
-
-            font-size: 17px;
-            line-height: 2.1;
-            white-space: pre-wrap;
-            overflow-wrap: anywhere;
-            letter-spacing: 0.1px;
-        }
-
-        .english-note {
-            font-family: Georgia, serif;
-            font-size: 17px;
-            line-height: 1.9;
-        }
-
-        .note-card {
-            transition: box-shadow 0.2s ease,
-                        transform 0.2s ease;
-        }
-
-        .note-card:hover {
-            box-shadow: 0 10px 30px rgba(0,0,0,0.07);
-        }
-
-        .note-editor {
-            width: 100%;
-            min-height: 400px;
-            resize: vertical;
-            outline: none;
-        }
-
-        @media print {
-            .no-print {
-                display: none !important;
-            }
-
-            body {
-                background: white !important;
-                color: black !important;
-            }
-
-            .note-card {
-                box-shadow: none !important;
-                break-inside: avoid;
-            }
-        }
-    </style>
-</head>
-
-
-<body class="min-h-screen bg-slate-50
-             text-slate-800
-             dark:bg-slate-950
-             dark:text-slate-100
-             transition-colors">
+@section('content')
 
 
 <main class="mx-auto max-w-7xl px-4 py-8 sm:px-6">
@@ -365,7 +275,10 @@
                     x-show="editing"
                     x-cloak
                     method="POST"
-                    @submit="saving = true"
+                    @submit="
+                        tinymce.triggerSave();
+                        saving = true;
+                    "
 
                     action="{{ route('chapters.save', [
                         'subject' => $subjectSlug,
@@ -381,6 +294,7 @@
 
 
                     <textarea
+                        id="bangla-editor"
                         name="note_content"
                         rows="16"
                         placeholder="এখানে আপনার বাংলা নোট লিখুন..."
@@ -578,7 +492,10 @@
                     x-show="editing"
                     x-cloak
                     method="POST"
-                    @submit="saving = true"
+                    @submit="
+                        tinymce.triggerSave();
+                        saving = true;
+                    "
 
                     action="{{ route('chapters.save', [
                         'subject' => $subjectSlug,
@@ -594,6 +511,7 @@
 
 
                     <textarea
+                        id="english-editor"
                         name="note_content"
                         rows="16"
                         placeholder="Write your English notes here..."
@@ -725,5 +643,46 @@
 
 </main>
 
-</body>
-</html>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    if (typeof tinymce === 'undefined') {
+        console.error('TinyMCE not loaded');
+        return;
+    }
+
+    tinymce.init({
+        selector: '#bangla-editor, #english-editor',
+
+        license_key: 'gpl',
+
+        height: 450,
+        menubar: true,
+
+        plugins: 'lists link image table code charmap visualblocks wordcount',
+
+        toolbar:
+            'undo redo | blocks fontfamily fontsize | ' +
+            'bold italic underline strikethrough | ' +
+            'forecolor backcolor | ' +
+            'alignleft aligncenter alignright alignjustify | ' +
+            'bullist numlist | ' +
+            'superscript subscript | ' +
+            'link image table | removeformat code',
+
+        branding: false,
+        promotion: false,
+
+        content_style:
+            'body { font-family: Arial, sans-serif; font-size: 16px; line-height: 1.8; }',
+
+        setup: function (editor) {
+            editor.on('change keyup', function () {
+                editor.save();
+            });
+        }
+    });
+
+});
+</script>
+@endsection

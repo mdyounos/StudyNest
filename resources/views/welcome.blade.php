@@ -1,95 +1,8 @@
-<!DOCTYPE html>
-<html lang="en" x-data="{ darkMode: localStorage.getItem('studynest-theme') === 'dark', menuOpen: false, search: '' }"
-      x-init="$watch('darkMode', value => { document.documentElement.classList.toggle('dark', value); localStorage.setItem('studynest-theme', value ? 'dark' : 'light') }); document.documentElement.classList.toggle('dark', darkMode)"
-      :class="{ 'dark': darkMode }">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>StudyNest - Your Learning Space</title>
-    <meta name="description" content="StudyNest - Your personal study notes and learning platform.">
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-    <style>
-        [x-cloak] { display: none !important; }
-    </style>
-</head>
+@extends('layouts.app')
 
-<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors">
+@section('title', 'Home | StudyNest')
 
-    <!-- Header -->
-    <header class="sticky top-0 z-40 border-b border-slate-200 bg-white/90 backdrop-blur dark:border-slate-800 dark:bg-slate-900/90">
-        <div class="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
-
-            <div class="flex items-center gap-3">
-                <button @click="menuOpen = !menuOpen"
-                        class="rounded-lg p-2 hover:bg-slate-100 dark:hover:bg-slate-800"
-                        aria-label="Toggle menu">
-                    <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                              d="M4 6h16M4 12h16M4 18h16"/>
-                    </svg>
-                </button>
-
-                <a href="/" class="flex items-center gap-2">
-                    <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-lg font-bold text-white">
-                        S
-                    </div>
-                    <span class="text-xl font-bold tracking-tight">
-                        Study<span class="text-indigo-600">Nest</span>
-                    </span>
-                </a>
-            </div>
-
-            <div class="hidden items-center gap-6 md:flex">
-                <a href="#" class="text-sm font-medium hover:text-indigo-600">Home</a>
-                <a href="#subjects" class="text-sm font-medium hover:text-indigo-600">Subjects</a>
-                <a href="#notes" class="text-sm font-medium hover:text-indigo-600">Notes</a>
-                <a href="#" class="text-sm font-medium hover:text-indigo-600">About</a>
-            </div>
-
-            <div class="flex items-center gap-2">
-                <button @click="darkMode = !darkMode"
-                        class="rounded-xl border border-slate-200 p-2 hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800"
-                        aria-label="Toggle dark mode">
-                    <span x-show="!darkMode">🌙</span>
-                    <span x-show="darkMode" x-cloak>☀️</span>
-                </button>
-
-                <a href="#"
-                   class="hidden rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 sm:inline-block">
-                    Sign In
-                </a>
-            </div>
-        </div>
-    </header>
-
-    <!-- Sidebar -->
-    <div x-show="menuOpen" x-cloak @click="menuOpen = false"
-         class="fixed inset-0 z-40 bg-black/40"></div>
-
-    <aside x-show="menuOpen" x-cloak
-           x-transition:enter="transition ease-out duration-200"
-           x-transition:enter-start="-translate-x-full"
-           x-transition:enter-end="translate-x-0"
-           class="fixed inset-y-0 left-0 z-50 w-72 bg-white p-6 shadow-xl dark:bg-slate-900">
-
-        <div class="mb-8 flex items-center justify-between">
-            <span class="text-xl font-bold">StudyNest</span>
-            <button @click="menuOpen = false" class="rounded-lg p-2 hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
-        </div>
-
-        <nav class="space-y-2">
-            <a href="/" class="block rounded-xl bg-indigo-50 px-4 py-3 font-medium text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">⌂ Home</a>
-            <a href="#subjects" @click="menuOpen = false" class="block rounded-xl px-4 py-3 hover:bg-slate-100 dark:hover:bg-slate-800">📚 Subjects</a>
-            <a href="#notes" @click="menuOpen = false" class="block rounded-xl px-4 py-3 hover:bg-slate-100 dark:hover:bg-slate-800">📝 My Notes</a>
-            <a href="#" class="block rounded-xl px-4 py-3 hover:bg-slate-100 dark:hover:bg-slate-800">🔖 Bookmarks</a>
-            <a href="#" class="block rounded-xl px-4 py-3 hover:bg-slate-100 dark:hover:bg-slate-800">⚙️ Settings</a>
-        </nav>
-
-        <div class="absolute bottom-6 left-6 right-6 rounded-2xl bg-indigo-50 p-4 dark:bg-indigo-950">
-            <p class="font-semibold text-indigo-700 dark:text-indigo-300">Keep Learning!</p>
-            <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">Small steps lead to big achievements.</p>
-        </div>
-    </aside>
+@section('content')
 
     <main class="mx-auto max-w-7xl px-4 py-8 sm:px-6">
 
@@ -128,18 +41,21 @@
             </div>
 
             <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-
-                
+                               
                 <template x-for="subject in [
-                    {name:'Computer Science', icon:'💻', color:'from-blue-500 to-indigo-600', lessons:'12 Chapters'},
-                    {name:'Mathematics', icon:'📐', color:'from-violet-500 to-purple-600', lessons:'10 Chapters'},
-                    {name:'English', icon:'📖', color:'from-emerald-500 to-teal-600', lessons:'8 Chapters', url:'/subjects/english'},
-                    {name:'Bangla', icon:'✍️', color:'from-rose-500 to-pink-600', lessons:'9 Chapters'},
-                    {name:'Physics', icon:'⚛️', color:'from-amber-500 to-orange-600', lessons:'7 Chapters'},
-                    {name:'Chemistry', icon:'🧪', color:'from-cyan-500 to-blue-600', lessons:'6 Chapters'},
-                    {name:'ICT', icon:'🌐', color:'from-fuchsia-500 to-purple-600', lessons:'8 Chapters'},
-                    {name:'বাংলাদেশ বিষয়াবলি', icon:'🏛️', color:'from-green-700 via-green-600 to-emerald-500', lessons:'6 Chapters', url:'/subjects/bangladesh-affairs'}
-                ]"
+                    {name:'বাংলা সাহিত্য', icon:'📚', color:'from-blue-500 to-indigo-600', lessons:'12 Chapters', url:'/subjects/bangla-literature'},
+                    {name:'বাংলা ভাষা', icon:'🔤', color:'from-violet-500 to-purple-600', lessons:'10 Chapters', url:'/subjects/bangla-language'},
+                    {name:'English Language', icon:'🔠', color:'from-emerald-500 to-teal-600', lessons:'8 Chapters', url:'/subjects/english'},
+                    {name:'English Literature', icon:'📖', color:'from-rose-500 to-pink-600', lessons:'9 Chapters', url:'/subjects/english-literature'},
+                    {name:'বাংলাদেশ বিষয়াবলি', icon:'🇧🇩', color:'from-green-600 to-emerald-700', lessons:'7 Chapters', url:'/subjects/bangladesh-affairs'},
+                    {name:'আন্তর্জাতিক বিষয়াবলি', icon:'🌍', color:'from-cyan-500 to-blue-600', lessons:'6 Chapters', url:'/subjects/international-affairs'},
+                    {name:'ভূগোল, পরিবেশ ও দুর্যোগ ব্যবস্থাপনা', icon:'🌏', color:'from-lime-500 to-green-600', lessons:'8 Chapters', url:'/subjects/geography-environment'},
+                    {name:'সাধারণ বিজ্ঞান', icon:'🔬', color:'from-amber-500 to-orange-600', lessons:'6 Chapters', url:'/subjects/general-science'},
+                    {name:'কম্পিউটার ও তথ্য প্রযুক্তি', icon:'💻', color:'from-sky-500 to-indigo-600', lessons:'6 Chapters', url:'/subjects/computer-technology'},
+                    {name:'গাণিতিক যুক্তি', icon:'🧮', color:'from-fuchsia-500 to-purple-600', lessons:'6 Chapters', url:'/subjects/mathematical-reasoning'},
+                    {name:'মানসিক দক্ষতা', icon:'🧠', color:'from-pink-500 to-rose-600', lessons:'6 Chapters', url:'/subjects/mental-ability'},
+                    {name:'নৈতিকতা, মূল্যবোধ ও সুশাসন', icon:'⚖️', color:'from-teal-500 to-emerald-600', lessons:'6 Chapters', url:'/subjects/ethics-governance'}
+                ]">
 
                 :key="subject.name"
                 x-show="subject.name.toLowerCase().includes(search.toLowerCase())">
@@ -213,5 +129,4 @@
         </footer>
 
     </main>
-</body>
-</html>
+@endsection

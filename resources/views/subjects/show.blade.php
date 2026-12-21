@@ -1,107 +1,8 @@
-<!DOCTYPE html>
-<html lang="bn"
-      x-data="{
-          darkMode: localStorage.getItem('studynest-theme') === 'dark',
-          search: ''
-      }"
-      x-init="
-          $watch('darkMode', value => {
-              document.documentElement.classList.toggle('dark', value);
-              localStorage.setItem('studynest-theme', value ? 'dark' : 'light');
-          });
-          document.documentElement.classList.toggle('dark', darkMode);
-      "
-      :class="{ 'dark': darkMode }">
+@extends('layouts.app')
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+@section('title', $subject->name . ' | StudyNest')
 
-    <title>{{ $subject['name'] }} | StudyNest</title>
-
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-
-    <style>
-        [x-cloak] {
-            display: none !important;
-        }
-
-        .hero-pattern {
-            background-image: radial-gradient(
-                rgba(255,255,255,0.12) 1px,
-                transparent 1px
-            );
-            background-size: 24px 24px;
-        }
-    </style>
-</head>
-
-<body class="min-h-screen bg-slate-50 text-slate-800
-             dark:bg-slate-950 dark:text-slate-100
-             antialiased">
-
-<!-- ================= NAVBAR ================= -->
-
-<header class="sticky top-0 z-50 border-b border-slate-200/80
-               bg-white/90 backdrop-blur-xl
-               dark:border-slate-800 dark:bg-slate-900/90">
-
-    <div class="mx-auto flex max-w-7xl items-center
-                justify-between px-5 py-4">
-
-        <!-- Logo -->
-        <a href="/" class="flex items-center gap-2">
-
-            <div class="flex h-10 w-10 items-center justify-center
-                        rounded-xl bg-indigo-600 text-xl text-white
-                        shadow-lg shadow-indigo-500/20">
-                📚
-            </div>
-
-            <span class="text-2xl font-extrabold tracking-tight">
-                Study<span class="text-indigo-600">Nest</span>
-            </span>
-
-        </a>
-
-        <!-- Right Menu -->
-        <div class="flex items-center gap-3">
-
-            <a href="/"
-               class="hidden rounded-xl px-4 py-2 text-sm
-                      font-semibold text-slate-600 transition
-                      hover:bg-indigo-50 hover:text-indigo-600
-                      dark:text-slate-300
-                      dark:hover:bg-slate-800 sm:block">
-                Home
-            </a>
-
-            <!-- Theme Button -->
-            <button type="button"
-                    @click="darkMode = !darkMode"
-                    class="flex h-10 w-10 items-center justify-center
-                           rounded-xl border border-slate-200
-                           bg-slate-50 text-lg transition
-                           hover:border-indigo-400
-                           hover:bg-indigo-50
-                           dark:border-slate-700
-                           dark:bg-slate-800
-                           dark:hover:bg-slate-700"
-                    aria-label="Toggle dark mode">
-
-                <span x-show="!darkMode">🌙</span>
-                <span x-show="darkMode" x-cloak>☀️</span>
-
-            </button>
-
-        </div>
-
-    </div>
-
-</header>
-
-
-<!-- ================= MAIN ================= -->
+@section('content')
 
 <main class="mx-auto max-w-7xl px-5 pb-20 pt-8">
 
@@ -120,7 +21,7 @@
 
         <span class="font-semibold text-indigo-600
                      dark:text-indigo-400">
-            {{ $subject['name'] }}
+            {{ $subject->name }}
         </span>
 
     </nav>
@@ -170,7 +71,7 @@
                        leading-tight tracking-tight
                        sm:text-5xl">
 
-                {{ $subject['name'] }}
+                {{ $subject->name }}
 
             </h1>
 
@@ -179,7 +80,7 @@
             <p class="mt-5 max-w-2xl text-base
                       leading-8 text-indigo-100 sm:text-lg">
 
-                {{ $subject['description'] }}
+                {{ $subject->description }}
 
             </p>
 
@@ -199,7 +100,7 @@
                         </p>
 
                         <p class="text-lg font-extrabold">
-                            {{ count($subject['chapters']) }}
+                            {{ $chapters->count() }}
                         </p>
                     </div>
 
@@ -280,7 +181,7 @@
 
                 <span class="text-indigo-600">▦</span>
 
-                {{ count($subject['chapters']) }} Chapters
+                    {{ $chapters->count() }} Chapters
 
             </div>
 
@@ -320,133 +221,184 @@
 
 
 
+        <div class="mb-8 rounded-2xl border border-slate-200
+            bg-white p-6 shadow-sm
+            dark:border-slate-800 dark:bg-slate-900">
+
+            <h3 class="mb-4 text-xl font-bold">
+                ➕ Add New Chapter
+            </h3>
+
+            <form method="POST"
+                action="{{ route('chapters.store', $subject->slug) }}"
+                class="flex flex-col gap-3 sm:flex-row">
+
+                @csrf
+
+                <input type="text"
+                    name="name"
+                    required
+                    maxlength="255"
+                    placeholder="Enter chapter name"
+                    class="flex-1 rounded-xl border border-slate-200
+                            bg-slate-50 px-4 py-3
+                            dark:border-slate-700
+                            dark:bg-slate-800">
+
+                <button type="submit"
+                        class="rounded-xl bg-indigo-600 px-6 py-3
+                            font-semibold text-white
+                            hover:bg-indigo-700">
+                    Add Chapter
+                </button>
+
+            </form>
+
+            @error('name')
+                <p class="mt-2 text-sm text-red-500">{{ $message }}</p>
+            @enderror
+
+        </div>
         <!-- ================= CHAPTER CARDS ================= -->
 
         <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
 
 
-            @foreach($subject['chapters'] as $index => $chapter)
+            @foreach($chapters as $index => $chapter)
 
-                <a
+                <div
+                    x-data="{ editing: false }"
                     x-show="search.trim() === '' ||
-                            @js(mb_strtolower($chapter)).includes(search.trim().toLocaleLowerCase())"
-                    href="{{ route('chapters.show', [
-                        'subject' => request()->route('subject'),
-                        'chapter' => $index
-                    ]) }}"
+                        @js(mb_strtolower($chapter->name)).includes(search.trim().toLocaleLowerCase())"
+                    class="group relative flex flex-col justify-between
+                        overflow-hidden rounded-2xl border border-slate-200
+                        bg-white p-6 shadow-sm transition-all duration-300
+                        hover:-translate-y-1 hover:border-indigo-300
+                        hover:shadow-xl hover:shadow-indigo-500/10
+                        dark:border-slate-800 dark:bg-slate-900
+                        dark:hover:border-indigo-500/50">
 
-                    class="group relative flex flex-col
-                           justify-between overflow-hidden
-                           rounded-2xl border border-slate-200
-                           bg-white p-6
-                           shadow-sm transition-all duration-300
-                           hover:-translate-y-1
-                           hover:border-indigo-300
-                           hover:shadow-xl
-                           hover:shadow-indigo-500/10
-                           dark:border-slate-800
-                           dark:bg-slate-900
-                           dark:hover:border-indigo-500/50">
-
-                    <!-- Top Accent -->
-                    <div class="absolute inset-x-0 top-0
-                                h-1 bg-gradient-to-r
-                                from-indigo-500 to-violet-500
+                    <div class="absolute inset-x-0 top-0 h-1
+                                bg-gradient-to-r from-indigo-500 to-violet-500
                                 opacity-0 transition-opacity
-                                group-hover:opacity-100">
-                    </div>
-
+                                group-hover:opacity-100"></div>
 
                     <div>
+                        <div class="mb-6 flex items-center justify-between">
 
-                        <!-- Chapter Number -->
-
-                        <div class="mb-6 flex items-center
-                                    justify-between">
-
-                            <div class="flex h-14 w-14
-                                        items-center justify-center
-                                        rounded-2xl
-                                        bg-indigo-50
-                                        text-xl font-extrabold
-                                        text-indigo-600
-                                        transition
-                                        group-hover:bg-indigo-600
-                                        group-hover:text-white
-                                        dark:bg-indigo-950
-                                        dark:text-indigo-300">
+                            <div class="flex h-14 w-14 items-center justify-center
+                                        rounded-2xl bg-indigo-50 text-xl font-extrabold
+                                        text-indigo-600 transition
+                                        group-hover:bg-indigo-600 group-hover:text-white
+                                        dark:bg-indigo-950 dark:text-indigo-300">
 
                                 {{ str_pad($index + 1, 2, '0', STR_PAD_LEFT) }}
 
                             </div>
 
-
-                            <span class="rounded-full
-                                         bg-slate-100 px-3 py-1.5
-                                         text-[11px] font-bold
-                                         uppercase tracking-wider
-                                         text-slate-500
-                                         dark:bg-slate-800
-                                         dark:text-slate-400">
-
+                            <span class="rounded-full bg-slate-100 px-3 py-1.5
+                                        text-[11px] font-bold uppercase tracking-wider
+                                        text-slate-500 dark:bg-slate-800
+                                        dark:text-slate-400">
                                 Chapter
-
                             </span>
-
                         </div>
 
-
-                        <!-- Chapter Title -->
-
-                        <h3 class="min-h-[56px]
-                                   text-lg font-bold
-                                   leading-7 transition
-                                   group-hover:text-indigo-600
-                                   dark:group-hover:text-indigo-400">
-
-                            {{ $chapter }}
-
+                        <h3 class="min-h-[56px] text-lg font-bold leading-7">
+                            {{ $chapter->name }}
                         </h3>
-
                     </div>
 
+                    <!-- View Chapter -->
+                    <a href="{{ route('chapters.show', [
+                            'subject' => $subject->slug,
+                            'chapter' => $chapter->id
+                        ]) }}"
+                    class="mt-6 flex items-center justify-between
+                            rounded-xl bg-indigo-50 px-4 py-3
+                            font-semibold text-indigo-600 transition
+                            hover:bg-indigo-100
+                            dark:bg-indigo-950 dark:text-indigo-300">
 
+                        <span>View Study Notes</span>
+                        <span>→</span>
+                    </a>
 
-                    <!-- Bottom Action -->
+                    <!-- Edit / Delete Buttons -->
+                    <div class="mt-4 flex gap-3">
 
-                    <div class="mt-7 flex items-center
-                                justify-between border-t
-                                border-slate-100 pt-5
-                                dark:border-slate-800">
+                        <button type="button"
+                                @click="editing = !editing"
+                                class="flex-1 rounded-xl bg-amber-50 px-4 py-2
+                                    text-sm font-semibold text-amber-700
+                                    hover:bg-amber-100
+                                    dark:bg-amber-950 dark:text-amber-300">
+                            ✏️ Edit
+                        </button>
 
-                        <span class="text-sm font-semibold
-                                     text-slate-500
-                                     transition
-                                     group-hover:text-indigo-600
-                                     dark:text-slate-400">
+                        <form method="POST"
+                            action="{{ route('chapters.destroy', [
+                                'subject' => $subject->slug,
+                                'chapter' => $chapter->id
+                            ]) }}"
+                            class="flex-1"
+                            onsubmit="return confirm('Are you sure you want to delete this chapter?')">
 
-                            View Study Notes
+                            @csrf
+                            @method('DELETE')
 
-                        </span>
+                            <button type="submit"
+                                    class="w-full rounded-xl bg-red-50 px-4 py-2
+                                        text-sm font-semibold text-red-600
+                                        hover:bg-red-100
+                                        dark:bg-red-950 dark:text-red-300">
+                                🗑️ Delete
+                            </button>
+                        </form>
+                    </div>
 
+                    <!-- Edit Chapter Form -->
+                    <form x-show="editing"
+                        x-cloak
+                        method="POST"
+                        action="{{ route('chapters.update', [
+                            'subject' => $subject->slug,
+                            'chapter' => $chapter->id
+                        ]) }}"
+                        class="mt-4 space-y-3">
 
-                        <div class="flex h-10 w-10
-                                    items-center justify-center
-                                    rounded-xl bg-indigo-50
-                                    text-lg text-indigo-600
-                                    transition-all
-                                    group-hover:bg-indigo-600
-                                    group-hover:text-white
-                                    dark:bg-indigo-950
-                                    dark:text-indigo-300">
+                        @csrf
+                        @method('PUT')
 
-                            →
+                        <input type="text"
+                            name="name"
+                            value="{{ $chapter->name }}"
+                            required
+                            maxlength="255"
+                            class="w-full rounded-xl border border-slate-200
+                                    bg-white px-4 py-3 text-sm
+                                    dark:border-slate-700
+                                    dark:bg-slate-800 dark:text-white">
 
+                        <div class="flex gap-2">
+                            <button type="submit"
+                                    class="flex-1 rounded-xl bg-indigo-600 px-4 py-2
+                                        text-sm font-semibold text-white
+                                        hover:bg-indigo-700">
+                                Save Changes
+                            </button>
+
+                            <button type="button"
+                                    @click="editing = false"
+                                    class="rounded-xl bg-slate-100 px-4 py-2
+                                        text-sm font-semibold text-slate-700
+                                        dark:bg-slate-700 dark:text-white">
+                                Cancel
+                            </button>
                         </div>
+                    </form>
 
-                    </div>
-
-                </a>
+                </div>
 
             @endforeach
 
@@ -457,7 +409,7 @@
 
         <div x-show="
                 search.trim() !== '' &&
-                !@js(array_values($subject['chapters']))
+                !@js($chapters->pluck('name')->values()->all())
                     .some(chapter =>
                         chapter.toLocaleLowerCase()
                         .includes(search.trim().toLocaleLowerCase())
@@ -506,5 +458,4 @@
 
 </main>
 
-</body>
-</html>
+@endsection

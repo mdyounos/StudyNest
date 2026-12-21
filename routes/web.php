@@ -2,73 +2,71 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\NoteController;
+use App\Http\Controllers\ChapterController;
+use App\Models\Subject;
+use App\Models\Chapter;
 use App\Models\Note;
 
+// Home Page
 Route::get('/', function () {
     return view('welcome');
 });
 
-$subjects = [
-    'bangladesh-affairs' => [
-        'name' => 'বাংলাদেশ বিষয়াবলি',
-        'description' => 'বাংলাদেশের ইতিহাস, সংবিধান, অর্থনীতি ও মুক্তিযুদ্ধ।',
-        'chapters' => [
-            'বাংলাদেশের অভ্যুদয়ের ইতিহাস',
-            'ভাষা আন্দোলন',
-            'মুক্তিযুদ্ধ',
-            'বাংলাদেশের সংবিধান',
-            'বাংলাদেশের অর্থনীতি',
-            'বাংলাদেশের ভূগোল',
-        ],
-    ],
+// Subject Details
+Route::get('/subjects/{subject:slug}', function (Subject $subject) {
 
-    'english' => [
-        'name' => 'English Language & Literature',
-        'description' => 'English Grammar, Vocabulary and Literature.',
-        'chapters' => [
-            'Parts of Speech',
-            'Tense',
-            'Preposition',
-            'Vocabulary',
-            'Literature',
-        ],
-    ],
-];
-
-Route::get('/subjects/{subject}', function ($subject) use ($subjects) {
-
-    abort_unless(isset($subjects[$subject]), 404);
+    $chapters = $subject->chapters()
+        ->orderBy('position')
+        ->orderBy('id')
+        ->get();
 
     return view('subjects.show', [
-        'subject' => $subjects[$subject],
+        'subject' => $subject,
+        'chapters' => $chapters,
     ]);
 
 })->name('subjects.show');
 
-Route::get('/subjects/{subject}/chapters/{chapter}', function ($subject, $chapter) use ($subjects) {
-
-    abort_unless(isset($subjects[$subject]), 404);
-    abort_unless(
-        isset($subjects[$subject]['chapters'][$chapter]),
-        404
-    );
+// Chapter Details
+Route::get('/subjects/{subject:slug}/chapters/{chapter}', function (
+    Subject $subject,
+    Chapter $chapter
+) {
+    abort_unless($chapter->subject_id === $subject->id, 404);
 
     $note = Note::firstOrNew([
-        'subject_slug' => $subject,
-        'chapter_index' => $chapter,
+        'subject_slug' => $subject->slug,
+        'chapter_index' => $chapter->position,
     ]);
 
     return view('chapters.show', [
-        'subjectName' => $subjects[$subject]['name'],
-        'chapterName' => $subjects[$subject]['chapters'][$chapter],
-        'subjectSlug' => $subject,
-        'chapterIndex' => $chapter,
+        'subjectName' => $subject->name,
+        'chapterName' => $chapter->name,
+        'subjectSlug' => $subject->slug,
+        'chapterIndex' => $chapter->position,
         'note' => $note,
     ]);
 
 })->name('chapters.show');
 
+// Save Notes
 Route::post(
     '/subjects/{subject}/chapters/{chapter}/save',
     [NoteController::class, 'save']
 )->name('chapters.save');
+
+// Chapter Management
+Route::post(
+    '/subjects/{subject:slug}/chapters',
+    [ChapterController::class, 'store']
+)->name('chapters.store');
+
+Route::put(
+    '/subjects/{subject:slug}/chapters/{chapter}',
+    [ChapterController::class, 'update']
+)->name('chapters.update');
+
+Route::delete(
+    '/subjects/{subject:slug}/chapters/{chapter}',
+    [ChapterController::class, 'destroy']
+)->name('chapters.destroy');
