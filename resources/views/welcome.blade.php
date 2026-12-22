@@ -4,7 +4,7 @@
 
 @section('content')
 
-    <main class="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+    <main x-data="{ search: '' }" class="mx-auto max-w-7xl px-4 py-8 sm:px-6">
 
         <!-- Hero -->
         <section class="overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-700 via-indigo-600 to-violet-600 px-6 py-12 text-white sm:px-10 sm:py-16">
@@ -42,20 +42,44 @@
 
             <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
                                
-                <template x-for="subject in [
-                    {name:'বাংলা সাহিত্য', icon:'📚', color:'from-blue-500 to-indigo-600', lessons:'12 Chapters', url:'/subjects/bangla-literature'},
-                    {name:'বাংলা ভাষা', icon:'🔤', color:'from-violet-500 to-purple-600', lessons:'10 Chapters', url:'/subjects/bangla-language'},
-                    {name:'English Language', icon:'🔠', color:'from-emerald-500 to-teal-600', lessons:'8 Chapters', url:'/subjects/english'},
-                    {name:'English Literature', icon:'📖', color:'from-rose-500 to-pink-600', lessons:'9 Chapters', url:'/subjects/english-literature'},
-                    {name:'বাংলাদেশ বিষয়াবলি', icon:'🇧🇩', color:'from-green-600 to-emerald-700', lessons:'7 Chapters', url:'/subjects/bangladesh-affairs'},
-                    {name:'আন্তর্জাতিক বিষয়াবলি', icon:'🌍', color:'from-cyan-500 to-blue-600', lessons:'6 Chapters', url:'/subjects/international-affairs'},
-                    {name:'ভূগোল, পরিবেশ ও দুর্যোগ ব্যবস্থাপনা', icon:'🌏', color:'from-lime-500 to-green-600', lessons:'8 Chapters', url:'/subjects/geography-environment'},
-                    {name:'সাধারণ বিজ্ঞান', icon:'🔬', color:'from-amber-500 to-orange-600', lessons:'6 Chapters', url:'/subjects/general-science'},
-                    {name:'কম্পিউটার ও তথ্য প্রযুক্তি', icon:'💻', color:'from-sky-500 to-indigo-600', lessons:'6 Chapters', url:'/subjects/computer-technology'},
-                    {name:'গাণিতিক যুক্তি', icon:'🧮', color:'from-fuchsia-500 to-purple-600', lessons:'6 Chapters', url:'/subjects/mathematical-reasoning'},
-                    {name:'মানসিক দক্ষতা', icon:'🧠', color:'from-pink-500 to-rose-600', lessons:'6 Chapters', url:'/subjects/mental-ability'},
-                    {name:'নৈতিকতা, মূল্যবোধ ও সুশাসন', icon:'⚖️', color:'from-teal-500 to-emerald-600', lessons:'6 Chapters', url:'/subjects/ethics-governance'}
-                ]">
+                <template x-for="subject in @js(
+                    $subjects->map(fn($subject) => [
+                        'name' => $subject->name,
+                        'slug' => $subject->slug,
+                        'icon' => match($subject->slug) {
+                            'bangla-literature' => '📚',
+                            'bangla-language' => '🔤',
+                            'english' => '🔠',
+                            'english-literature' => '📖',
+                            'bangladesh-affairs' => '🇧🇩',
+                            'international-affairs' => '🌍',
+                            'geography-environment' => '🌏',
+                            'general-science' => '🔬',
+                            'computer-technology' => '💻',
+                            'mathematical-reasoning' => '🧮',
+                            'mental-ability' => '🧠',
+                            'ethics-governance' => '⚖️',
+                            default => '📘',
+                        },
+                        'color' => match($subject->slug) {
+                            'bangla-literature' => 'from-blue-500 to-indigo-600',
+                            'bangla-language' => 'from-violet-500 to-purple-600',
+                            'english' => 'from-emerald-500 to-teal-600',
+                            'english-literature' => 'from-rose-500 to-pink-600',
+                            'bangladesh-affairs' => 'from-green-600 to-emerald-700',
+                            'international-affairs' => 'from-cyan-500 to-blue-600',
+                            'geography-environment' => 'from-lime-500 to-green-600',
+                            'general-science' => 'from-amber-500 to-orange-600',
+                            'computer-technology' => 'from-sky-500 to-indigo-600',
+                            'mathematical-reasoning' => 'from-fuchsia-500 to-purple-600',
+                            'mental-ability' => 'from-pink-500 to-rose-600',
+                            'ethics-governance' => 'from-teal-500 to-emerald-600',
+                            default => 'from-slate-500 to-slate-700',
+                        },
+                        'lessons' => $subject->chapters_count . ' Chapters',
+                        'url' => route('subjects.show', $subject->slug),
+                    ])->values()->all()
+                )">
 
                 :key="subject.name"
                 x-show="subject.name.toLowerCase().includes(search.toLowerCase())">

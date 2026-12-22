@@ -3,13 +3,16 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\NoteController;
 use App\Http\Controllers\ChapterController;
+use App\Http\Controllers\NoteImageController;
 use App\Models\Subject;
 use App\Models\Chapter;
 use App\Models\Note;
 
 // Home Page
 Route::get('/', function () {
-    return view('welcome');
+
+    $subjects = \App\Models\Subject::withCount('chapters')->get();
+    return view('welcome', compact('subjects'));
 });
 
 // Subject Details
@@ -70,3 +73,6 @@ Route::delete(
     '/subjects/{subject:slug}/chapters/{chapter}',
     [ChapterController::class, 'destroy']
 )->name('chapters.destroy');
+
+Route::post('/note-images/upload', [NoteImageController::class, 'store'])
+    ->name('notes.images.upload');

@@ -43,40 +43,20 @@
 
         <!-- Header Actions -->
 
-        <div class="no-print flex flex-wrap gap-2">
-
-            <!-- Dark Mode -->
-
-            <button
-                type="button"
-                @click="darkMode = !darkMode"
-                class="rounded-xl border border-slate-200
-                       bg-white px-4 py-2.5
-                       hover:bg-slate-100
-                       dark:border-slate-700
-                       dark:bg-slate-900
-                       dark:hover:bg-slate-800">
-
-                <span x-show="!darkMode">
-                    🌙 Dark
-                </span>
-
-                <span x-show="darkMode" x-cloak>
-                    ☀️ Light
-                </span>
-
-            </button>
-
-
+        <div
+            class="no-print flex flex-wrap gap-2"
+            x-data="{ bookmarked: false }"
+        >
             <!-- Bookmark -->
 
             <button
                 type="button"
                 @click="bookmarked = !bookmarked"
                 class="rounded-xl border border-slate-200
-                       bg-white px-4 py-2.5
-                       dark:border-slate-700
-                       dark:bg-slate-900">
+                    bg-white px-4 py-2.5
+                    dark:border-slate-700
+                    dark:bg-slate-900"
+            >
 
                 <span x-show="!bookmarked">
                     ☆ Bookmark
@@ -88,18 +68,16 @@
 
             </button>
 
-
             <!-- Print -->
 
             <button
                 type="button"
                 @click="window.print()"
                 class="rounded-xl bg-indigo-600
-                       px-5 py-2.5 font-semibold
-                       text-white hover:bg-indigo-700">
-
+                    px-5 py-2.5 font-semibold
+                    text-white hover:bg-indigo-700"
+            >
                 🖨 Print
-
             </button>
 
         </div>
@@ -230,12 +208,9 @@
 
                     @if(filled($note->bangla_note))
 
-                        <div class="note-content min-h-64
-                                    rounded-2xl
-                                    bg-slate-50 p-5
-                                    text-slate-800
-                                    dark:bg-slate-950
-                                    dark:text-slate-100">{{ $note->bangla_note }}</div>
+                        <div class="note-content min-h-64 ...">
+                            {!! clean($note->bangla_note) !!}
+                        </div>
 
                     @else
 
@@ -447,12 +422,9 @@
 
                     @if(filled($note->english_note))
 
-                        <div class="note-content english-note
-                                    min-h-64 rounded-2xl
-                                    bg-slate-50 p-5
-                                    text-slate-800
-                                    dark:bg-slate-950
-                                    dark:text-slate-100">{{ $note->english_note }}</div>
+                        <div class="note-content english-note ...">
+                            {!! clean($note->english_note) !!}
+                        </div>
 
                     @else
 
@@ -680,7 +652,49 @@ document.addEventListener('DOMContentLoaded', function () {
             editor.on('change keyup', function () {
                 editor.save();
             });
-        }
+        },
+
+        images_upload_handler: (blobInfo, progress) => new Promise((resolve, reject) => {
+
+            const xhr = new XMLHttpRequest();
+
+            xhr.open('POST', '{{ route("notes.images.upload") }}');
+
+            xhr.setRequestHeader(
+                'X-CSRF-TOKEN',
+                document.querySelector('meta[name="csrf-token"]').content
+            );
+
+            xhr.upload.onprogress = (event) => {
+                if (event.lengthComputable) {
+                    progress(event.loaded / event.total * 100);
+                }
+            };
+
+            xhr.onload = () => {
+                if (xhr.status < 200 || xhr.status >= 300) {
+                    reject('Image upload failed: ' + xhr.status);
+                    return;
+                }
+
+                const json = JSON.parse(xhr.responseText);
+
+                if (!json.location) {
+                    reject('Image URL not returned');
+                    return;
+                }
+
+                resolve(json.location);
+            };
+
+            xhr.onerror = () => reject('Image upload failed');
+
+            const formData = new FormData();
+
+            formData.append('file', blobInfo.blob(), blobInfo.filename());
+
+            xhr.send(formData);
+        })
     });
 
 });

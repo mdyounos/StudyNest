@@ -20,6 +20,7 @@
 
     <title>@yield('title', 'StudyNest - Your Learning Space')</title>
 
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="description"
           content="StudyNest - Your personal study notes and learning platform.">
 
@@ -31,6 +32,7 @@
         }
     </style>
     <script src="{{ asset('tinymce/tinymce.min.js') }}"></script>
+    <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">
 </head>
 
 <body class="bg-slate-50 text-slate-800
